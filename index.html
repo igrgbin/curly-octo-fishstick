@@ -9108,4 +9108,20 @@ function postCard(bug){if(!bug&&!postCan)return copyCard0();const was=paused,d=n
 copyCard=()=>postCard(0);
 $('low').addEventListener('click',e=>{if(e.target.closest('[data-a=bug]'))postCard(1)});
 document.head.insertAdjacentHTML('beforeend',"<style>#app #intro #bgt{display:block;width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 var(--g);border:1px solid var(--ln);border-radius:var(--r);background:#0006;color:var(--tx);font:18px/1.3 'Golos Text',sans-serif;resize:none;user-select:text;-webkit-user-select:text}</style>");
+</script><script>(()=>{try{
+const URL_='https://mail.igr-gbin.workers.dev/count',W=window.TGR&&TGR.W;if(!W||!navigator.sendBeacon||location.hostname!='igrgbin.github.io'&&!window.__count)return; // only the published page: tests on a computer are never counted
+const K='rock-count',rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b&31]).join(''),read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(_){return{}}},keep=()=>{try{localStorage.setItem(K,JSON.stringify(M))}catch(_){ }};
+const M=read(),CS=W.isVersionAtLeast('6.9')&&W.CloudStorage,ask=new URLSearchParams(location.search).get('nc');let on=false,sec=0,last=null;
+const WHY=[[/thirst/,'thirst'],[/hunger/,'hunger'],[/cold/,'cold'],[/drown/,'water'],[/web/,'weaver'],[/brawl/,'brawl'],[/battle/,'fight'],[/wound/,'wounds']],why=t=>(WHY.find(w=>w[0].test(t||''))||[0,'other'])[1];
+const tell=o=>{try{if(on)navigator.sendBeacon(URL_,JSON.stringify({d:M.d,g:'',p:'tg',v:VERSION,m:0,y:0,s:0,...o}))}catch(_){ }};
+const mark=r=>{const L=M.g||(M.g=[]);let e=L.find(q=>q[0]==r);if(!e){L.unshift(e=[r,rnd()]);L.length=Math.min(L.length,12);keep()}return e[1]};
+const say=o=>{if(!last)return;const m=Math.round(sec/6)/10;if(!m&&!o)return;sec=0;tell({...last,m:Math.min(m,30),...(o?{o}:{})})};
+setInterval(()=>{try{if(!on||document.hidden||TGR.off||menuOn||!S||!S.rid)return;const g=mark(S.rid);if(last&&last.g!=g)say();
+  if(S.over){if(last&&last.g==g){last.y=year();last.s=season()%4;say(why(S.end));last=null}return}
+  if(fresh||walk||paused)return;last={g,y:year(),s:season()%4};sec+=5;if(sec>=300)say()}catch(_){ }},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{say()}catch(_){ }});addEventListener('pagehide',()=>{try{say()}catch(_){ }});W.onEvent('deactivated',()=>{try{say()}catch(_){ }});
+const start=no=>{if(no){M.no=1;keep();return}if(!M.d)M.d=rnd();keep();on=true;tell({n:1})};
+if(ask=='1'||ask=='0'){const no=ask=='1';delete M.no;if(CS)try{no?CS.setItem('nc','1',()=>{}):CS.removeItem('nc',()=>{})}catch(_){ }start(no);try{W.showAlert(no?'Your games are no longer counted.':'Your games are counted again.')}catch(_){ }}
+else if(M.no);else if(CS){let went=0;const go=v=>{if(!went++)start(v=='1')};setTimeout(go,8000);CS.getItem('nc',(e,v)=>go(v))}else start(false);
+}catch(_){ }})();
 </script></body></html>
