@@ -911,6 +911,11 @@ body,button,#app{font-family:'Jersey 15','Golos Text',sans-serif;font-weight:500
 #app #plate .dpr{display:flex;align-items:center;gap:3px}#app #plate .dpr b{font-weight:400;margin-left:6px}
 /* the card of an old thing (46p) */
 #app .stw{margin:4px 0 10px;font-size:20px}#app .stw .fsm{display:inline-block;width:16px;height:21px;margin:-3px 0 -4px 6px;image-rendering:pixelated;border:0;border-radius:0}/* three dots that run while somebody is at it (author, 2026-12-31) */#app .dt3{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}#app .dt3 i{width:6px;height:6px;border-radius:50%;background:#ffdfa8;opacity:.25;animation:dt3 1.2s infinite}#app .dt3 i:nth-child(2){animation-delay:.2s}#app .dt3 i:nth-child(3){animation-delay:.4s}@keyframes dt3{30%{opacity:1;transform:translateY(-3px)}60%{opacity:.25;transform:none}}@media(prefers-reduced-motion:reduce){#app .dt3 i{animation:none;opacity:.7}}
+/* ---- a copy to try things in (js/60) */
+#app #tsb,#app #tst button{border:0;border-radius:var(--r);background:var(--gl);box-shadow:inset 0 0 0 1px var(--ln);color:var(--tx);font:400 19px/1 'Jersey 15'}#tsb{position:absolute;left:var(--e);bottom:calc(272px + max(env(safe-area-inset-bottom),var(--tgb)));z-index:5;height:44px;padding:0 12px}
+#tst{position:absolute;left:var(--e);right:var(--e);bottom:calc(84px + max(env(safe-area-inset-bottom),var(--tgb)));z-index:6;max-width:440px;margin:0 auto;max-height:46%;display:flex;flex-direction:column;border-radius:var(--r);background:rgba(11,12,19,.95);box-shadow:inset 0 0 0 1px var(--ln);color:var(--tx);font:400 19px/1.1 'Jersey 15'}#tst[hidden]{display:none}
+#tst .th{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 0 12px}#tst .th p{margin:0}#app #tst .th button{display:grid;place-items:center;padding:0;width:44px;height:44px;background:none;box-shadow:none}#tst .ts{overflow:hidden auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+#tst h3{margin:10px 0 6px;font:inherit;opacity:.65}#tst section div{display:flex;flex-wrap:wrap;gap:6px}#tst section button{min-height:44px;padding:0 12px}#tst .tgo div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}#app #tst .tgo button{padding:0;min-width:0;display:grid;place-items:center}#tst .on{background:var(--cr);color:var(--dk)}#tst .tbk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;height:44px;margin-top:14px}#tst button:active{opacity:.6}
 #app{margin-top:var(--tgt)}</style></head><body>
 <div id="app">
 <canvas id="c" aria-label="The mountain cut open"></canvas><div id="tags"></div><i class="kn" id="k0" hidden></i><i class="kn" id="k1" hidden></i><div id="hit"></div>
@@ -921,7 +926,7 @@ body,button,#app{font-family:'Jersey 15','Golos Text',sans-serif;font-weight:500
 <div id="intro" hidden></div>
 </div>
 <script>// the number a player sees on the title and in the book; every release raises its last part, 0.1.1, 0.1.2 and on past 0.1.9 to 0.1.10, a new feature too; 0.2 is for something huge, version 1 is very far (author, 2026-12-28)
-const VERSION='0.1.5.1';
+const VERSION='0.1.5.2';
 // Rsd: while it is set, chance is dealt from a fixed number, so the same mountain comes out every time (Classic, 31a)
 let Rsd=null;const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
@@ -1400,6 +1405,17 @@ function tile(i){if(BLOCKS&&Seen[i]&&(T[i]||Bg[i]))return BLK.tile(i);const x=X(
 }
 // a candle, the same everywhere (author, 2026-12-31: the one of the chandelier). x: the left edge, y: what it stands on, h: how much wax is left, lit 0: no flame, w: 3 for a chubby one
 function candleOn(R,x,y,h=5,lit=1,w=2){R('#e8dcb8',x,y-h,w,h);R('#c8b68a',x+w-1,y-h+1,1,h-1);if(lit){R('#ffb84a',x,y-h-1,2,1);R('#ff8a3a',x+1,y-h-1,1,1);R('#fff0b0',x,y-h-2,1,1)}}
+// a fire, the same everywhere (author, 2026-12-31: "a fire is always a fire, it must burn the same everywhere"): fireplace, campfire, forge, kitchen, smelter, the big fire of a feast. Any new open flame is drawn by this and not by its own lines; a candle is candleOn
+// Poses by Fable that flow one into another, torn above and steady below: 0 rest, 1 leans, 2 the tip tears off (only after 1), 3 settles. Rows of a pose: . empty, 1 outer, 2 middle, 3 core. Each stands about a third of a second, in an uneven order, so it lives and does not tremble; s: any number, so that two fires never step together. (x,y): the left upper corner
+const FIRE=(()=>{const C=['','#e2572b','#f39a2e','#ffd65a'],HOLD=[.38,.32,.2,.34],ORDER=[0,1,0,3,0,1,2,3,0,3,0,1,0,1,2,3],
+ mk=(...P)=>{const L=P.map(p=>{const o=[];p.split('/').forEach((w,v)=>{for(let a=0;a<w.length;){let e=a;while(w[e]==w[a])e++;if(w[a]!='.')o.push([C[w[a]],a,v,e-a]);a=e}});return o}),O=L.length>2?ORDER:[0,1],H=O.map(q=>L.length>2?HOLD[q]:.5+q*-.1),all=H.reduce((a,b)=>a+b);
+  return(r,x,y,t,s=0)=>{let u=(t+s*.77)%all,q=0;while(u>=H[q])u-=H[q++];for(const[c,a,v,w]of L[O[q]]||L[0])r(c,x+a,y+v,w,1)}};
+ return{
+ full:mk('............/.....1....../....11..1.../..1.121.11../..11232121../.1212332321./.1223332321.','............/.....1....../.....11..1../....122.11../..11233122../.1212332321./.1223332321.','......1...../............/.....1...1../..1.111.11../..1.2221221./.1212332321./.1223332321.','............/............/.....1..1.../..1.11..21../.11.221131../.1212332321./.1223332321.'),
+ low:mk('.....1../..1.12../.121231./12223321','....1.../...121../.112321./12223321'),
+ camp:mk('......../....1.../....1.../..1.21../..1131../.122321./.123331.','......../....1.../....11../...121../..1132../.122321./.123331.','.....1../......../....1.../....11../..11221./.122321./.123331.','......../......../....1.../..1.11../.11121../.122321./.123331.'),
+ shop:mk('........./....1..../..1.21.../.1113211./122333221','........./....11.../....221../.1113211./122333221','.....1.../........./....11.../.1113211./122333221','........./........./.1..11.1./.1113211./122333221'),
+ feast:mk('................/......1........./......11......../.....111...1..../.....1221.11..../...1.2221.111.../..11.22221221.../..111232212221../.1221232222221../.12222333222221./1222233332222211/1222333333322221','................/.......1......../......11......../......111..1..../.....1221..11.../...1.1222.111.../...1.22221122.../..111223212221../.1121233222221../.12222333222221./1222233332222211/1222333333322221','........1......./................/......1........./......11...1..../.....1111..11.../.....1221.111.../...1.222211221../..11.222212221../.1111232222222../.12212333222221./1222233332222211/1222333333322221','................/................/......1........./......11......../.....1111..1..../...1.1221.111.../..11.22221111.../.111.232212221../.12212322222211./.12212333222221./1222233332222211/1222333333322221')}})();
 const torch=i=>lamps().get(i);
 // ---- small icons, 8 by 8
 const IC={log:[['#a8713f',0,3,8,3],['#d9a066',0,3,2,3],['#7a4c2b',2,5,6,1]],stone:[['#a9a095',1,3,6,4],['#c9c0b4',2,2,4,2]],coal:[['#2a2630',1,3,6,4],['#4a4458',2,3,2,1]],ore:[['#7a6a5c',1,3,6,4],['#d9763a',2,4,2,2],['#d9763a',5,3,1,2]],gold:[['#7a6a5c',1,3,6,4],['#f7cf5a',2,3,2,2],['#f7cf5a',5,5,1,1]],gem:[['#4fb8a4',2,3,4,3],['#b8fff0',3,2,2,2],['#2f7a70',3,6,2,1]],
@@ -1917,7 +1933,7 @@ function save(){svOk=false;if(badF||S.over||fresh||walk)return;try{if(!S.rid)S.r
 const noGn=s=>s.replace(/("?)\b([Gg])nome(s?)\b(?=("| [A-Z])?)/g,(m,a,g,p,q)=>a&&q&&g=='g'&&!p?m:a+(g=='G'?'D':'d')+(p?'warves':'warf'));
 function load(){try{const raw=localStorage.getItem(KEY),o=JSON.parse(noGn(raw||'null'));if(!o||o.v!=VER||!o.P.length)return false;deepLoad(o);for(const a of ARR){const r=unrle(o['_'+a],N);eval(a+'=r')}({S,nid,surf,P,E,items,B,trees,ghosts}=o);Des=new Map(o.Des.filter(q=>q[1]!=4));glowOld();lampOld();if(S.nu)delete S.nu.art;HAT.old();for(const d of P)d.wt=0;narrow();dryOut();for(const b of B){for(const k in b.upg)for(let q=b.upg[k];q--;)put(k,b.i);delete b.lvl;delete b.upg;delete b.upr} /* levels of workshops, taken out 2026-12-28 */sgOld();fndLoad();OWN.denRehang();sealOld();S.err=0;flOld();DRA.old();DRK.fit();STU.grown();LOM.grown();allDirty=true;tally();return true}catch(e){console.error(e);return false}}
 const past=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-past'))||[]}catch(_){return[]}};
-function fall(){fresh=true;clFell();const p=past();p.unshift({n:S.name,y:year(),how:S.end,k:S.dead.length});try{localStorage.setItem(KEY+'-past',JSON.stringify(p.slice(0,5)));localStorage.removeItem(KEY)}catch(_){ }
+function fall(){if(S.tst&&TST.fell())return;fresh=true;clFell();const p=past();p.unshift({n:S.name,y:year(),how:S.end,k:S.dead.length});try{localStorage.setItem(KEY+'-past',JSON.stringify(p.slice(0,5)));localStorage.removeItem(KEY)}catch(_){ }
  card('The mountain is empty',`<p>${S.name} held out until year ${year()}, ${sname().toLowerCase()}. Dwarves lost: ${S.dead.length}. Enemies beaten: ${S.kills}. The last cause: ${S.end}.</p>${S.arts.length?'<p>Masterpieces left in the dark: '+S.arts.length+'.</p>':''}<p>There’s no shame in losing here. The next mountain will remember this name.</p>`,'New mountain',()=>begin(true))}
 // a button that only closes is quiet and carries the cross; the bright one is for what happens next (author, 2026-12-28 21:24)
 function card(t,b,k,f){const cl=k=='Close';const o=$('intro');o.innerHTML=`<div><h2>${t}</h2>${/<button/.test(b)?b:whoTags(b)}<button class="go${cl?' cl':''}">${cl?oi('no',2):''}${k}</button></div>`;o.hidden=false;o.querySelector('.go').onclick=()=>{o.hidden=true;f()}}
@@ -2977,7 +2993,7 @@ function about(raw){const o=JSON.parse(raw),s0=S;if(o&&o.v!=VER)throw Error('Thi
 function dropCopy(h){const by={};h.forEach(e=>(by[e.n]=by[e.n]||[]).push(e));const L=Object.values(by).sort((a,b)=>b.length-a.length||a.at(-1).at-b.at(-1).at)[0];if(!L)return false;let k=0;if(L.length>3){let best=1/0;for(let i=1;i<L.length-2;i++){const d=L[i+1].t-L[i-1].t;if(d<best){best=d;k=i}}}h.splice(h.indexOf(L[k]),1);try{localStorage.removeItem(KEY+'-h'+L[k].id);localStorage.setItem(HK,JSON.stringify(h))}catch(_){ }return true}
 // rocks of the earlier game (before VER 2) cannot be opened any more; they are thrown out only when the phone has no room left
 function dropOld(){let n=0;for(const k of Object.keys(localStorage))if(k.startsWith('seven-mountain-deep-1')){localStorage.removeItem(k);n++}return n}
-function keep(raw,at=Date.now()){try{if(!raw)return false;const a=about(raw),h=hist();if(!a.g)return false;if(h.some(e=>e.n==a.n&&Math.abs(e.t-a.t)<5&&e.g==a.g))return true;while(h.length>=HMAX&&dropCopy(h));const e={...a,at,id:1+Math.max(0,...h.map(e=>e.id))},z=foldS(raw);
+function keep(raw,at=Date.now()){try{if(!raw||raw.includes('"tst":{'))return false; /* a copy to try things in (60) takes no place here */const a=about(raw),h=hist();if(!a.g)return false;if(h.some(e=>e.n==a.n&&Math.abs(e.t-a.t)<5&&e.g==a.g))return true;while(h.length>=HMAX&&dropCopy(h));const e={...a,at,id:1+Math.max(0,...h.map(e=>e.id))},z=foldS(raw);
  for(;;)try{localStorage.setItem(KEY+'-h'+e.id,z);h.push(e);localStorage.setItem(HK,JSON.stringify(h));return true}catch(_){const i=h.indexOf(e);if(i>=0)h.splice(i,1);try{localStorage.removeItem(KEY+'-h'+e.id);if(dropOld())continue}catch(_){ }if(h.length<3||!dropCopy(h))return false}}catch(_){return false}}
 const keepNow=()=>{if(!S||fresh||walk||S.over||!P.length)return;save();try{keep(localStorage.getItem(KEY))}catch(_){ }};
 function keepTick(d){keepT+=d;if(keepR<0)keepR=S.raid;if(keepT>240||S.raid!=keepR){keepT=0;keepR=S.raid;keepNow()}}
@@ -3039,7 +3055,7 @@ function closeMenu(){menuOn=false;$('menu').hidden=true;last=performance.now();u
 function drawMenu(d){menuT+=d;const cv=$('mc'),w=Math.ceil(VW/2),h=Math.ceil(VH/2);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}const g=cv.getContext('2d'),n=w*h/620|0;g.globalAlpha=1;g.fillStyle='#06070c';g.fillRect(0,0,w,h);
  for(let i=0;i<n;i++){const b=hsh(i,63),x=hsh(i,61)*w|0,y=hsh(i,62)*h|0;const big=b>.93,sl=hsh(i,65)<.3&&!big,k=sl?.8:(.5+.5*Math.sin(menuT*(.45+hsh(i,64)*.6)+hsh(i,66)*6.283))**1.6;g.globalAlpha=(big?.95:.3+b*.45)*(sl?.6:.1+.9*k);g.fillStyle=i%7==0?'#ffe2b0':i%5==0?'#b9c8f0':'#e8ecf6';g.fillRect(x,y,1,1);if(big){g.globalAlpha=.5*k*k;g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}g.globalAlpha=1}
 
-// ---- What’s New: the history of versions, the newest first. Every release adds an entry here and raises VERSION (01); build.py stops when the two differ.
+// ---- What’s New: the history of versions, the newest first. A small version has no entry and comes out silently, without a dot (author, 2026-12-31); VERSION (01) is raised every time.
 // Short lines about what changed for the player, no spoilers: nothing about the knock, glow ale, finds
 // h: the main novelty, the headline of the page; its picture is NEWSPIC[v] (19c, made by prototype/tools/news-pictures): it shows what really happens in that update, every version has its own (author, 21:24); build.py stops without one. NEWSMOV[v] is the same scene moving, only where the author asked for it (2026-12-29); whoever turned motion off gets the still one
 // no dates: with several versions a day they mean nothing (author, 2026-12-29 16:22)
@@ -3072,10 +3088,10 @@ const NEWS=[
  {v:'0.1.2',h:'Your own top row',t:['Choose the six goods you want to see','Drag them into any order','The arrow opens the list of everything','Pause and speed are under your thumb','What’s New has pictures']},
  {v:'0.1.1',h:'Send guards to a flag',t:['They walk and fight together','Several flags at once','No one fetches a body beside a beast']},
  {v:'0.1',h:'Hats, helmets and armor',t:['Start in an old home, or from scratch','Choose what goes into storage','Dwarves eat and drink before bed','A skull marks a body nobody can reach','Load a pasted save or a file']}];
-const NWK=KEY+'-seen';let nwSeen=null;try{nwSeen=localStorage.getItem(NWK)}catch(_){nwSeen=VERSION}
-const nwKeep=()=>{nwSeen=VERSION;try{localStorage.setItem(NWK,VERSION)}catch(_){ }};
+const NWK=KEY+'-seen';let nwSeen=null;try{nwSeen=localStorage.getItem(NWK)}catch(_){nwSeen=NEWS[0].v}
+const nwKeep=()=>{nwSeen=NEWS[0].v;try{localStorage.setItem(NWK,nwSeen)}catch(_){ }};
 // a dot until the list is opened; to somebody who has never played nothing is new
-function nwDue(){if(nwSeen==null&&fresh&&!hist().length&&!past().length)nwKeep();return nwSeen!=VERSION}
+function nwDue(){if(nwSeen==null&&fresh&&!hist().length&&!past().length)nwKeep();return nwSeen!=NEWS[0].v}
 const nwDot=()=>nwDue()?'<i class="nwd" role="img" aria-label="New"></i>':'';
 // one page for a version, opened at the newest; the arrows are those of the dwarf card: left the one before, right the one after. The card keeps its height, nothing moves under the finger (author, 2026-12-28)
 let nwAt=0;
@@ -3723,7 +3739,7 @@ function tick(d){words();dim=Math.max(0,dim-d*2.2*Math.max(.25,dim));if(bump>0)b
   const late=S.t-k.t;if(time-dug<(late<400?5:1.2)||late<DAYL*1.5&&P.filter(d=>d.zz).length*2<P.length&&sun()>.3||late<240&&!P.some(d=>inside(d)&&seen(d)))return;start();return}
  if(hold())return;pour(d);if(E.length&&(raiders()||S.fg)){stop1();return}
  t+=d;if(hit<BLOWS.length&&t>=BLOWS[hit]){hit++;waves.push(Math.max(low,mid())+2);const s=at0(mid());SND.knock(c,.55+.45*s/Math.max(c,.01))}
- const k=S.kn;if(!said&&t>1.75){said=1;line(k)}if(said==1&&t>2.75){said=2;if(k.n<3||Math.random()<.75)talk(k,0);else said=3}if(said==2&&t>5.35){said=3;if(by&&Math.random()<.55)talk(k,1)}
+ const k=S.kn;if(!k){/* another game was opened meanwhile */stop1();return}if(!said&&t>1.75){said=1;line(k)}if(said==1&&t>2.75){said=2;if(k.n<3||Math.random()<.75)talk(k,0);else said=3}if(said==2&&t>5.35){said=3;if(by&&Math.random()<.55)talk(k,1)}
  waves=waves.map(y=>{const n=y-ROWS*d,m=mid();if(y>=m&&n<m){const s=at0(m);dim=.7+2.3*s;if(s>.4)bump=.075}for(let r=Math.ceil(y)-1;r>=n&&r>0;r--)shake(r);return n}).filter(y=>y>0);
  if(t>END)stop1()}
 return{tick,start,stop:stop1,
@@ -3971,7 +3987,6 @@ const shelfP=b=>['paper stc',`<div class="head"><h2>Shelf</h2>${X_}</div>${store
 const shop2=(()=>{const AS=new Map,ash=c=>{let v=AS.get(c);if(!v){const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),l=(r*.3+g*.6+b*.1)*.42+14;AS.set(c,v=`rgb(${[l*.9+r*.05,l*.95+g*.05,l*1.12+b*.05].map(Math.round)})`)}return v};
  const SQ=Math.sin,disc=(r,c,cx,cy,q)=>{for(let y=-q;y<=q;y++){const w=Math.round(Math.sqrt((q+.4)*(q+.4)-y*y));r(c,cx-w,cy+y,w*2+1,1)}};
  const line=(r,c,x0,y0,x1,y1,w=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)r(c,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),w,1)};
- const flame=(r,x,y,w,t)=>{for(let i=0;i<w;i++){const h=1+Math.round((1-Math.abs(i-(w-1)/2)/(w/2))*3+SQ(t*7+i*2.3));r('#ff8a3a',x+i,y-h,1,h);if(h>2)r('#ffcf5a',x+i,y-h+2,1,h-2)}};
  const smoke=(g,x,y,t)=>{g.fillStyle='#ffffff30';g.fillRect(x+SQ(t*2)*1.6|0,y,3,3);g.fillRect(x+SQ(t*2+1)*2|0,y-4,2,3)};
  return(r0,b,t,g,x,y)=>{const k=b.t,on=!!(b.done&&b.by&&P.some(p=>p.id==b.by&&p.busy)),T=on?t:0,off=b.nowk&&!on;
  const r=(c,a,q,w,h)=>{if(q<0)r0(off?ash(c):c,a,q,w,Math.min(h,-q))}; // nothing is drawn below the floor
@@ -3981,9 +3996,9 @@ const shop2=(()=>{const AS=new Map,ash=c=>{let v=AS.get(c);if(!v){const[r,g,b]=[
  if(k=='still'){r('#6e4628',1,-2,20,2);disc(r,'#5a4030',11,-12,10);disc(r,'#a8713f',11,-12,9);for(const a of[5,9,13,17])r('#8a5a34',a,-20,1,17);disc(r,'#8a5a34',11,-12,2);r('#5a4030',2,-16,19,1);r('#5a4030',2,-8,19,1);r('#f7cf5a',10,-7,3,2);r('#f7cf5a',11,-9,1,2);if(on)r((t*8&1)?'#f0b84a':'#f7d98a',11,-5,1,3);r('#d99a3a',9,-3,5,3);r('#fff3d8',9,-4,5,1);if(on){r('#fff3d8',9+(t*4|0)%5,-5,1,1);for(const q of[0,1,2]){const h=(t*5+q*3.3)%8|0;r('#fff3d890',7+q*4,-22-(h>>2),1,1);r('#f7cf5a',5+q*5,-18+((t*4+q*2)&3),1,1)}}}
  // a glass bulb of glowing ale on a stand, a pipe to a small keg, a glowcap on top
  if(k=='gstill'){r('#6e4628',0,-2,14,2);r('#8a5a34',1,-5,1,4);r('#8a5a34',12,-5,1,4);r('#8a5a34',1,-5,12,1);disc(r,'#5c7a80',7,-11,6);disc(r,'#1f4a4c',7,-11,5);const u=on?Math.round(SQ(t*3)*.6):0;for(let q=0;q<7;q++){const w=q<1?9:q<4?11:q<6?9:7;r(q?'#3fbfa2':'#c8fff0',7-(w>>1),-12+q+(q?0:u),w,1)}r('#e8fff8',4,-14,1,4);r('#5c7a80',5,-19,4,3);r('#7fa0a4',5,-19,1,3);r('#e8dcc8',6,-21,2,2);r('#2f9a88',3,-22,8,2);r('#4fd8b4',4,-23,6,2);r('#c8fff0',5,-23,2,1);r('#c9803a',9,-18,9,1);r('#e8a85a',9,-18,4,1);r('#c9803a',18,-18,1,8);r('#8a5a34',15,-9,8,9);r('#a8713f',16,-9,5,9);r('#4a4a58',15,-7,8,1);r('#4a4a58',15,-3,8,1);r('#5fe0c4',18,-6,2,2);if(on){r('#5fe0c4',18,-10,1,1);for(const q of[0,1,2])r('#c8fff0',4+q*3,-6-((t*5+q*2.3)%5|0),1,1)}}
- if(k=='kitchen'){line(r,'#8a5a34',11,-23,1,-1);line(r,'#8a5a34',12,-23,22,-1);r('#6e4628',10,-23,4,1);r('#8a8a9c',11,-22,1,6);disc(r,'#5c5c6e',11,-10,6);r('#8a8a9c',7,-13,2,5);r('#4a4a58',6,-6,11,1);r('#8a8a9c',4,-16,15,1);r('#d8a050',5,-15,13,1);r('#e8dcc0',7+(T*2&1),-15,2,1);if(on){flame(r,7,-1,9,t);smoke(g,x+10,y-21,t)}else{r('#5a3a34',8,-2,7,1);r('#8a4a34',10,-2,2,1)}r('#6e4628',5,-1,13,1);r('#a8713f',13,-7,11,1);r('#6e4628',13,-6,11,1);r('#6e4628',14,-5,1,5);r('#6e4628',22,-5,1,5)}
- if(k=='smelt'){for(let q=0;q<23;q++){const w=q<6?8:Math.min(16,8+(q-5)*.75|0);r(q%4==3?'#6a5a5a':'#86746e',9-(w>>1),-23+q,w,1)}for(let q=0;q<5;q++)r('#6a5a5a',4+(q*5)%9,-21+q*4,1,3);r('#94807a',4,-23,10,2);disc(r,'#2a1a1a',8,-6,4);r('#2a1a1a',4,-5,9,5);disc(r,on?'#ff8a3a':'#5a3a34',8,-5,3);r(on?'#fff0b0':'#8a4a34',6,on?-5+(t*8&1):-4,5,on?3:1);r('#4a3a3a',13,-3,5,1);r(on?'#ffcf5a':'#7a5a4a',13,-4,5,1);r(on?'#ffcf5a':'#7a5a4a',17,-4,1,3);r('#6a5a5a',16,-2,7,2);r(on?'#ff8a3a':'#4a3a3a',17,-2,5,1)}
- if(k=='forge'){for(let q=0;q<8;q++)r(q?'#4a4a58':'#8a8a9c',6-q,-19+q,3+q*2,1);r('#8a8a9c',-1,-12,17,1);r('#4a4a58',0,-11,1,11);r('#4a4a58',14,-11,1,6);r('#6a5c5c',0,-5,15,5);r('#7d6c6a',0,-5,15,1);r('#2a1a1a',2,-6,11,1);if(on)flame(r,3,-5,9,t);else{r('#5a3a34',3,-6,9,1);r('#8a4a34',5,-6,2,1);r('#8a4a34',9,-6,1,1)}r('#5c5c6e',16,-8,8,2);r('#8a8a9c',16,-8,8,1);r('#5c5c6e',18,-6,4,2);r('#6e4628',17,-4,6,4);r('#4a4a58',14,-21,10,1);r('#c8d8e0',16,-20,1,6);r('#8a5a34',20,-20,1,5);r('#c8d8e0',19,-20,3,2)}
+ if(k=='kitchen'){line(r,'#8a5a34',11,-23,1,-1);line(r,'#8a5a34',12,-23,22,-1);r('#6e4628',10,-23,4,1);r('#8a8a9c',11,-22,1,6);disc(r,'#5c5c6e',11,-10,6);r('#8a8a9c',7,-13,2,5);r('#4a4a58',6,-6,11,1);r('#8a8a9c',4,-16,15,1);r('#d8a050',5,-15,13,1);r('#e8dcc0',7+(T*2&1),-15,2,1);if(on){FIRE.shop(r,7,-6,t,b.i);smoke(g,x+10,y-21,t)}else{r('#5a3a34',8,-2,7,1);r('#8a4a34',10,-2,2,1)}r('#6e4628',5,-1,13,1);r('#a8713f',13,-7,11,1);r('#6e4628',13,-6,11,1);r('#6e4628',14,-5,1,5);r('#6e4628',22,-5,1,5)}
+ if(k=='smelt'){for(let q=0;q<23;q++){const w=q<6?8:Math.min(16,8+(q-5)*.75|0);r(q%4==3?'#6a5a5a':'#86746e',9-(w>>1),-23+q,w,1)}for(let q=0;q<5;q++)r('#6a5a5a',4+(q*5)%9,-21+q*4,1,3);r('#94807a',4,-23,10,2);disc(r,'#2a1a1a',8,-6,4);r('#2a1a1a',4,-5,9,5);disc(r,'#5a3a34',8,-5,3);if(on)FIRE.shop(r,4,-6,t,b.i);else r('#8a4a34',6,-4,5,1);r('#4a3a3a',13,-3,5,1);r(on?'#ffcf5a':'#7a5a4a',13,-4,5,1);r(on?'#ffcf5a':'#7a5a4a',17,-4,1,3);r('#6a5a5a',16,-2,7,2);r(on?'#ff8a3a':'#4a3a3a',17,-2,5,1)}
+ if(k=='forge'){for(let q=0;q<8;q++)r(q?'#4a4a58':'#8a8a9c',6-q,-19+q,3+q*2,1);r('#8a8a9c',-1,-12,17,1);r('#4a4a58',0,-11,1,11);r('#4a4a58',14,-11,1,6);r('#6a5c5c',0,-5,15,5);r('#7d6c6a',0,-5,15,1);r('#2a1a1a',2,-6,11,1);if(on)FIRE.shop(r,3,-10,t,b.i);else{r('#5a3a34',3,-6,9,1);r('#8a4a34',5,-6,2,1);r('#8a4a34',9,-6,1,1)}r('#5c5c6e',16,-8,8,2);r('#8a8a9c',16,-8,8,1);r('#5c5c6e',18,-6,4,2);r('#6e4628',17,-4,6,4);r('#4a4a58',14,-21,10,1);r('#c8d8e0',16,-20,1,6);r('#8a5a34',20,-20,1,5);r('#c8d8e0',19,-20,3,2)}
  if(k=='jewel'){r('#4a3066',2,-17,20,17);for(let q=0;q<7;q++){const w=2+q*3.6|0;r(q%2?'#7a5a9a':'#6a4a8a',12-(w>>1),-23+q,w,1)}r('#f7cf5a',0,-16,24,1);for(let a=0;a<24;a+=4)r('#f7cf5a',a+1,-15,2,1);for(let q=0;q<15;q++){const w=q<8?6-(q>>1):2+(q-8>>1);r('#8a6ab0',1,-15+q,w,1);r('#6a4a8a',23-w,-15+q,w,1)}r('#f7cf5a',1,-8,3,1);r('#f7cf5a',20,-8,3,1);r('#8a5a34',5,-6,12,2);r('#6e4628',6,-4,1,4);r('#6e4628',15,-4,1,4);r('#6fd6c0',6,-9,3,3);r('#b8fff0',6,-9,1,1);r('#f7cf5a',10,-8,3,2);r('#e87a9a',14,-9,2,3);r('#ffd98a',11,-14,2,2);if(on){const h=(t*5|0)&1;r('#8a5a34',12,-12-h*2,1,3);r('#c8d8e0',10,-13-h*2,4,2);if(!h){r('#fff',9+(t*3|0)%3,-10,1,1);r('#ffe0a0',13+(t*4|0)%3,-11,1,1)}}}
 }})();
 
@@ -4241,7 +4256,7 @@ const hatch=i=>HTC.is(i);
 // The page never writes before it has read what is there, and never puts an older state over a newer one: then this rock goes on under another id.
 // Nothing here may stop the game: without the database everything works as before, and the title says that the rock is only on this phone.
 const CL={st:'ask',db:null,col:null,docs:[],last:'',at:0,busy:null,k:0,old:0,skip:{},was:0},AT=KEY+'-at',CLSECS=120;
-let ownL=[];
+let ownL=[];const TRID='test-copy'; // the one place of a copy to try things in (60)
 const slug=n=>String(n||'rock').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'rock';
 const newRid=()=>slug(S.name)+'-'+Math.random().toString(36).slice(2,8);
 const localAt=()=>{try{const o=JSON.parse(localStorage.getItem(AT));return o&&o.at||0}catch(_){return 0}};
@@ -4256,7 +4271,7 @@ const later=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Object.a
 async function clRead(){const q=await later(CL.col.orderBy('at','desc').limit(30).get(),20000);if(q.metadata&&q.metadata.fromCache&&q.empty)throw Object.assign(Error('not sure yet'),{code:'unavailable'});
  CL.docs=q.docs.map(d=>({id:d.id,...d.data()}));const L=[];for(const d of CL.docs)try{const raw=(await readPacked(d.text)).save;L.push({raw,...about(raw),at:d.at,rid:d.id.replace(/~1$/,''),id:d.id,over:d.over})}catch(_){ }ownL=L}
 // the rock to go on with: the one played last, if it did not fall
-const clBest=()=>{const e=ownL.find(e=>!e.id.endsWith('~1'));return e&&!e.over&&!CL.skip[e.id+e.at]?e:null};
+const clBest=()=>{const e=ownL.find(e=>!e.id.endsWith('~1')&&e.rid!=TRID);return e&&!e.over&&!CL.skip[e.id+e.at]?e:null};
 function clNewer(){const e=clBest();if(!e)return null;if(fresh)return e;return S&&e.at>localAt()+2000&&e.raw!=localStorage.getItem(KEY)?e:null}
 async function clStart(){const use=window.claude&&window.claude.use;if(!use){CL.st='off';clMark();return}setTimeout(()=>{if(CL.st=='ask'){CL.st='wait';clMark();if(menuOn)drawBoards()}},12000);
  try{CL.db=await use('db');if(!CL.db)throw 0;CL.col=CL.db.collection('saves');for(let i=0;;i++)try{await clRead();break}catch(e){if(i>3||e.code&&e.code!='unavailable')throw e;await new Promise(r=>setTimeout(r,1500*(i+1)+Math.random()*800))}CL.st='on';clOffer();clPut()}catch(_){CL.st='off'}clMark();if(menuOn&&!$('menu').hidden)drawBoards()}
@@ -4274,7 +4289,7 @@ function clPut(){if(CL.st!='on'||!S||fresh||walk||CL.want||menuOn&&clNewer())ret
   // the state from a while ago stays beside it
   if(was&&(a.t<was.t-5||a.t-(( CL.docs.find(d=>d.id==rid+'~1')||{}).t??-1e9)>400)){const{id:_,...b}=was;await later(CL.col.doc(rid+'~1').set(b),20000);clMem(rid+'~1',b)}
   await later(CL.col.doc(rid).set(doc),20000);clMem(rid,doc);CL.last=raw;CL.at=at;CL.bad=0;
-  const L=[...new Set(CL.docs.map(d=>d.id.replace(/~1$/,'')))].slice(5);for(const r of L)for(const i of[r,r+'~1'])if(CL.docs.some(d=>d.id==i)){await CL.col.doc(i).delete();CL.docs=CL.docs.filter(d=>d.id!=i);ownL=ownL.filter(d=>d.id!=i)}
+  const L=[...new Set(CL.docs.map(d=>d.id.replace(/~1$/,'')))].filter(r=>r!=TRID).slice(5);for(const r of L)for(const i of[r,r+'~1'])if(CL.docs.some(d=>d.id==i)){await CL.col.doc(i).delete();CL.docs=CL.docs.filter(d=>d.id!=i);ownL=ownL.filter(d=>d.id!=i)}
  }catch(e){CL.err=String(e&&e.message||e)+(e&&e.code||"");CL.bad=(CL.bad||0)+1;if(e&&['revoked','not_granted','capability_disabled','capability_removed','invalid_argument','quota_exceeded','big'].includes(e.code)||CL.bad>4)CL.st='off'}finally{CL.busy=null;clMark()}})()}
 function clMem(i,d){CL.docs=[{id:i,...d},...CL.docs.filter(q=>q.id!=i)].sort((a,b)=>b.at-a.at);readPacked(d.text).then(o=>{ownL=[{raw:o.save,...about(o.save),at:d.at,rid:i.replace(/~1$/,''),id:i,over:d.over},...ownL.filter(q=>q.id!=i)].sort((a,b)=>b.at-a.at)}).catch(()=>{})}
 // the rock fell: its last state stays among the saved ones, but it is no longer the one to go on with
@@ -4388,7 +4403,7 @@ const OLDT=new Set(['dine','table','chair']);
 const inTab=c=>CAT[c][2].filter(k=>k!='z0'&&k!='door'&&k!='cdoor'&&(isOpen(k)||k!='coffin'&&k!='show'&&k!='gstill'&&!FINDB[k])&&!OLDT.has(k));
 let unT=0,nuSeen='';
 function unlockTick(){if(Math.abs(S.t-unT)<.5)return;unT=S.t;isOpen('bed');nuTxt();if(nuSeen&&panel!='make'){delete S.nu.art;for(const c of nuSeen.split(','))if(CAT[c])for(const k of CAT[c][2])delete S.nu[k];nuSeen=''}
- const L=[];for(const k in LOCK)if(!S.open[k]&&mayOpen(k)){S.open[k]=1;if(OLDT.has(k))continue;if(k=='forge'&&isOpen('chand')){((S.lkn||(S.lkn={})).chand||(S.lkn.chand=[])).push(1);S.nu.chand=1}if(k=='door'||k=='cdoor'){((S.lkn||(S.lkn={})).wdoor||(S.lkn.wdoor=[])).push(CRV.DK.indexOf(k));S.nu.wdoor=1;L.push(k);continue}S.nu[k]=1;L.push(k)}$('app').classList.toggle('hasnu',Object.keys(S.nu).length>0);if(!L.length)return;
+ const L=[];for(const k in LOCK)if(!S.open[k]&&mayOpen(k)){S.open[k]=1;if(OLDT.has(k))continue;if(k=='forge'&&isOpen('chand')){((S.lkn||(S.lkn={})).chand||(S.lkn.chand=[])).push(1);S.nu.chand=1}if(k=='lamp'&&isOpen('chand')){((S.lkn||(S.lkn={})).chand||(S.lkn.chand=[])).push(2);S.nu.chand=1}if(k=='door'||k=='cdoor'){((S.lkn||(S.lkn={})).wdoor||(S.lkn.wdoor=[])).push(CRV.DK.indexOf(k));S.nu.wdoor=1;L.push(k);continue}S.nu[k]=1;L.push(k)}$('app').classList.toggle('hasnu',Object.keys(S.nu).length>0);if(!L.length)return;
  S.nuT=1;nuTxt();uiN=1}
 // no strip on top (author, 19:37): a small text at the Build button until the menu is opened, and a dot on the new things until seen
 const nuTxt=()=>$('app').classList.toggle('nutx',!!S.nuT);
@@ -5170,7 +5185,7 @@ function winterHint(){if(!aut()&&!win())return null;const no=!B.some(b=>b.t=='he
 // ---- pictures
 // no piece of pipe on top: it ended in the middle of the wall; the flue runs in the rock behind, the body ends in its mantel (author, 2026-12-31)
 function drawHearth(r,b,t){const on=b.fu>0&&win();r('#7d7168',1,-13,22,13);r('#94877c',1,-13,22,2);r('#6a5f58',0,-14,24,2);r('#a4978b',0,-14,24,1);for(const[a,q]of[[2,-9],[18,-6],[2,-4],[19,-10]])r('#685d56',a,q,3,1);r('#2a1e1e',5,-9,14,9);
- r('#6e4628',7,-2,10,2);r('#4b2f1c',7,-1,10,1);if(!on)return;const f=q=>(Math.sin(t*9+q)*1.5|0);if(b.fu<FLOW){r('#d8542f',8,-4,3,3);r('#ff8a3a',11,-5+(f(2)>0?1:0),3,4);r('#ffd05a',12,-3,1,2);return}r('#d8542f',6,-6-f(1)*.5|0,3,5);r('#ff8a3a',9,-8+f(2),3,7);r('#d8542f',13,-7+f(4),4,6);r('#ffd05a',10,-5+f(3),2,4);r('#ffd05a',14,-4-f(5)*.5|0,1,3)}
+ r('#6e4628',7,-2,10,2);r('#4b2f1c',7,-1,10,1);if(!on)return;b.fu<FLOW?FIRE.low(r,8,-6,t,b.i):FIRE.full(r,6,-9,t,b.i)}
 function winterGlow(g,vis,t){if(!win())return;g.globalCompositeOperation='lighter';for(const b of B)if(b.t=='hearth'&&b.done&&b.fu>0&&vis(X(b.i),Y(b.i))){const lo=b.fu<FLOW,r=(lo?17:34)+Math.sin(t*7+b.id)*2;g.globalAlpha=lo?.24:.34;LWL.on(g,X(b.i)*TS+12,(Y(b.i)+1)*TS-5,r,()=>g.drawImage(glow('#ff9040'),X(b.i)*TS+12-r,(Y(b.i)+1)*TS-5-r,r*2,r*2))}else if(b.t=='camp'&&b.done&&b.fu>0&&vis(X(b.i),Y(b.i))){const r=20+Math.sin(t*7+b.id)*1.5;g.globalAlpha=.34;LWL.on(g,X(b.i)*TS+6,(Y(b.i)+1)*TS-4,r,()=>g.drawImage(glow('#ff9040'),X(b.i)*TS+6-r,(Y(b.i)+1)*TS-4-r,r*2,r*2))}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 
 
@@ -5188,7 +5203,7 @@ const isFire=b=>b.done&&(b.t=='hearth'||b.t=='camp'),WARMR={hearth:12,camp:6},
  campHungry=b=>(b.fu||0)<15&&cnt.log+cnt.coal>hearths().length&&!hearths().some(h=>(h.fu||0)<12);
 // in hand or tapped: how far it warms, shown on the place itself; farm tiles brighter
 function fireShow(g,vis){const p=tool&&pend&&pend.ok&&WARMR[tool.b]?[tool.b,pend.i??pend.list[0]]:!tool&&sel&&sel.b&&WARMR[sel.b.t]?[sel.b.t,sel.b.i]:null;if(!p)return;for(const i of fireReach(...p))if(vis(X(i),Y(i))){g.fillStyle=Zn[i]==2?'rgba(255,176,84,.42)':'rgba(255,150,64,.17)';g.fillRect(X(i)*TS,Y(i)*TS,TS,TS)}}
-function drawCamp(r,b,t){r('#6a5f58',1,-2,2,2);r('#94877c',1,-2,2,1);r('#6a5f58',9,-2,2,2);r('#94877c',9,-2,2,1);r('#7d7168',4,-1,4,1);r('#6e4628',2,-3,8,1);r('#4b2f1c',3,-2,6,1);if(!(b.fu>0&&win()))return;const f=q=>(Math.sin(t*9+q+b.id)*1.5|0);r('#d8542f',3,-6-f(1)*.5|0,2,3);r('#ff8a3a',5,-8+f(2),2,5);r('#d8542f',7,-6+f(4),2,3);r('#ffd05a',5,-5+f(3),2,2)}
+function drawCamp(r,b,t){r('#6a5f58',1,-2,2,2);r('#94877c',1,-2,2,1);r('#6a5f58',9,-2,2,2);r('#94877c',9,-2,2,1);r('#7d7168',4,-1,4,1);r('#6e4628',2,-3,8,1);r('#4b2f1c',3,-2,6,1);if(!(b.fu>0&&win()))return;FIRE.camp(r,2,-10,t,b.i)}
 // ---- the seasons come slowly (author, 2026-12-28): nobody is told when winter starts or ends, it is seen on the surface. Looks only: the rules still turn with season(), win() and aut().
 // Every tile of grass, every tree and every column of falling snow has its own moment (a fixed number from its place), so the change creeps over the surface instead of jumping:
 // autumn: grass and leaves turn yellow over the first half, at the end the first thin snow falls and lies in patches; winter: the rest is covered within its first fifth;
@@ -7131,7 +7146,7 @@ function prop(g,k,x,y,t,wait,big){const r=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect
  if(k=='ale'){const b=(a,q)=>{r('#7a4a26',a,q-9,9,9);r('#9a6234',a+1,q-9,3,9);r('#4a4a52',a,q-7,9,1);r('#4a4a52',a,q-3,9,1);r('#c98a3a',a+4,q-5,1,2)};b(-10,0);b(0,0);if(!wait)b(-5,-9)}
  else if(k=='gift'){for(const[a,b,n]of wait?[[-6,0,0],[1,0,1]]:[[-12,0,0],[-5,0,1],[2,0,2],[8,0,3],[-8,-5,4],[-1,-5,0],[-4,-10,2]])giftBox(g,x+a,y+b,n)}
  else if(k=='fire'){for(const[a,b,w]of[[-9,-2,18],[-7,-4,14],[-5,-6,10]]){r('#6e4628',a,b,w,2);r('#8f6038',a,b,w,1);r('#e0b880',a,b,1,1)}if(wait)return;
-  for(let q=0;q<9;q++){const h=11+7*Math.sin(q*.42)+4*Math.sin(t*9+q*2.3)+3*Math.sin(t*5.3+q);r('#d8481e',-9+q*2,-4-h,2,h);r('#ff8a2a',-9+q*2,-4-h*.72,2,h*.72);if(q>1&&q<7)r('#ffd66a',-9+q*2,-4-h*.42,2,h*.42)}
+  FIRE.feast(r,-8,-14,t);
   for(let q=0;q<7;q++){const v=(t*.5+q*.37)%1;g.globalAlpha=1-v;r('#ffb84e',Math.sin(q*5+t*2)*(4+v*9),-14-v*30,1,1)}g.globalAlpha=1;
   g.globalCompositeOperation='lighter';g.globalAlpha=HALO;const hl=()=>g.drawImage(glow('#ff9a40'),x-52,y-62,104,104);if(big)LWL.on(g,x,y-6,56,hl);else hl();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
  else if(k=='pie'){r('#7a5230',-24,-7,48,2);r('#5e3e24',-21,-5,2,5);r('#5e3e24',19,-5,2,5);for(const a of[-19,-2,13]){r('#e9e2d2',a-1,-8,9,1);r('#c98a3a',a,-10,7,2);r('#d868a0',a+3,-11,1,1)}for(const a of[-9,8]){r('#c98a3a',a,-10,3,3);r('#fff6e0',a,-11,3,1)}}}
@@ -7870,7 +7885,8 @@ const MKH=(()=>{const FLUFF=3,MAX=3,WIDE=n=>4+3*(n-1),HIGH=3,SEE=6.5,NAMES=['Tus
  function signs(g,vis){for(const c of all())if(c.st=='home'&&vis(c.x,c.y)&&S.t>c.eat+YR*.2&&!((penOf(c)||{}).mu>0)){const x=Math.round(c.x*TS+6+c.f*9),y=Math.round((c.y+1)*TS)-27;signBox(g,x,y,1);ico(g,'mush',x-4,y-14)}}
  {const d0=MOG.draw;MOG.draw=function(g,vis,t,hi){if(!hi)draw(g,vis,t);d0(g,vis,t,hi)}}
  {const u0=MOG.under;MOG.under=function(px,py){const x=cam.x+px/cam.z,y=cam.y+py/cam.z,o=u0(px,py);for(const c of all())if(MKF.known(c)&&Seen[here(c)]&&!(DRK.dark(here(c))&&!light(c))){const v=run(c).pose=='climb',dx=Math.max(0,Math.abs(c.x*TS+6-x)-(v?6:15)),dy=Math.max(0,Math.abs((c.y+1)*TS-(v?22:12)-y)-(v?20:10));o.push([.6+Math.hypot(dx,dy)/TS,c,()=>open(c)])}return o}}
- function trough(r,b){const n=Math.min(3,b.mu||0);for(let q=0;q<n;q++){r('#d868a0',4+q*6,-8,5,2);r('#f090c0',5+q*6,-9,3,1);r('#f0e0d0',6+q*6,-6,1,1)}r('#6e4628',3,-3,2,3);r('#6e4628',19,-3,2,3);r('#8a5a34',1,-6,22,4);r('#d9a066',1,-6,22,1);r('#6e4628',2,-3,20,1);r('#7a4c2b',8,-5,1,2);r('#7a4c2b',15,-5,1,2)}
+ /* half a barrel lying on the floor, drawn by Fable (author, 2026-12-31: first it was a small table with mushrooms): the back wall and the food behind the front wall, a paw cut into it; with three portions a cap has fallen on the floor */function trough(r,b){const n=Math.min(3,b.mu||0),H='#4a2e1a',W0='#6e4628',W1='#8a5a34',W2='#d9a066',I0='#3f4655',I1='#626c80',I2='#8e99ad',P='#d868a0',PL='#f090c0',S='#f0e0d0';r(H,1,-9,22,1);if(n>0){r(P,5,-9,6,1);r(PL,6,-10,4,1);r(S,11,-9,2,1)}if(n>1){r(P,14,-10,7,2);r(PL,15,-11,5,1)}if(n>2){r(S,2,-9,2,1);r(P,8,-10,5,1);r(PL,9,-11,3,1)}
+  r(W1,0,-7,24,4);r(W0,0,-3,24,1);r(W1,1,-2,22,1);r(W1,3,-1,18,1);for(const x of[10,12,14])r(H,x,-6,1,1);r(H,11,-5,3,2);r(W2,0,-8,24,1);for(const x of[4,18]){r(I1,x,-7,2,6);r(I0,x,-1,2,1);r(I2,x,-8,2,1);r(I2,x,-5,1,1)}if(n>2){r(P,0,-1,3,1);r(PL,0,-2,2,1)}}
  // ---- its card
  let cid=0,fol=0,face1='';const cur=()=>all().find(c=>c.id==cid),open=c=>{shut();cid=c.id;panel='mokh';fol=1;if(cam.z<2)cam.z=2;uiN=1};
  function face(cl=''){if(!face1){const e=document.createElement('canvas');e.width=e.height=24;const g=e.getContext('2d');g.fillStyle='#3a3f52';g.fillRect(0,0,24,24);g.fillStyle='#ffffff10';g.fillRect(0,0,24,9);mokh((k,a,b,w,h)=>{g.fillStyle=k;g.fillRect(a+3,b+29,w,h)},'stand',{t:0,mv:0,eye:2});face1=e.toDataURL()}return`<img class="${cl}" alt="" src="${face1}">`}
@@ -8051,10 +8067,10 @@ const LTB=(()=>{const D={W1:'#c08a50',WL:'#d6aa6c',W2:'#9a6a3c',W3:'#6e4628',W4:
  const order=L=>map().size?L.slice().sort((a,b)=>on(b)-on(a)):L;
  return{atEnd,order,sides,side,seats,desk,GOOD,company,draw,fig,on,worth,run,one,map,mates,fed,far,candle,HALL,any:()=>map().size>0,D}})();
 // ---- the chandelier (author, 2026-12-31: about square and not five wide; seen straight from the side, "it hangs level"; candles). Two wide as fireplaces, carpets and workshops are, so that it hangs over their middle (author, 2026-12-31), two high, it hangs from the ceiling of a room 4 or 5 high, never lower (his word), dwarves reach it from the floor below.
-// One tile in Build, its material is turned on the wheel of looks (46h), as a door's is: b.lk 0 = wood, 1 = iron. It changes the price and the worth, so a standing one is not turned for nothing: a wooden one is made into an iron one on its card (LVT in 46d). One counts in a room
+// One tile in Build, its material is turned on the wheel of looks (46h), as a door's is: b.lk 0 = wood, 1 = iron, 2 = wood with four small round bulbs of glowcap, a blue glow (author, 2026-12-31: "not mushrooms, round bulbs made of them"; as cosy as the wooden one, four glowcaps, one a bulb, there from the first glowcap). It changes the price and the worth, so a standing one is not turned for nothing: a wooden one is made into an iron one on its card (LVT in 46d). One counts in a room
 BT.chand={n:'Chandelier',d:'Hangs from a high ceiling and lights the whole hall',w:2,h:2,get need(){return CHD.NEED[LKS.last('chand')]}};LOCK.chand='';FINDB.chand=['chand','an old chandelier'];/* opens by studying an old one (46p; author, 2026-12-31) */CAT.furn[2].splice(CAT.furn[2].indexOf('ltable')+1,0,'chand');
 IC.chand=[['#6f6a72',3,0,2,1],['#4e4a52',2,1,1,1],['#4e4a52',5,1,1,1],['#ffb84a',1,2,1,1],['#ffb84a',6,2,1,1],['#ff8a3a',4,2,1,1],['#e8dcb8',1,3,1,2],['#e8dcb8',4,3,1,2],['#e8dcb8',6,3,1,2],['#c08a50',0,5,8,1],['#6e4628',0,6,8,1],['#9a6a3c',3,7,2,1]];
-const CHD=(()=>{const COSY=[10,16],NEED=[{log:3},{bar:3}],MID=0,cosy=b=>COSY[b.lk||0],
+const CHD=(()=>{const COSY=[10,16,10],NEED=[{log:3},{bar:3},{cap:4}],MID=0,cosy=b=>COSY[b.lk||0],
  // the row of its lower half under the ceiling over this place, or the place itself where there is none near
  snap=c=>{let i=id(lim(c.x,1,W-3),lim(c.y,3,H-4)),q=0;if(T[i])return c;while(q<9&&!T[i-W]){i-=W;q++}return q<9?{x:c.x,y:Y(i)+1}:c},
  off=b=>{if(!T[b.i-2*W]||!T[b.i+1-2*W])return true;for(const c of cells('chand',b.i))if(T[c]||Lad[c])return true;return false};
@@ -8066,15 +8082,21 @@ const CHD=(()=>{const COSY=[10,16],NEED=[{log:3},{bar:3}],MID=0,cosy=b=>COSY[b.l
  // 24 by 24, y 0 the ceiling; from Fable's drawing (prototype/cosy/dining/fable, side.js), made two wide with all five candles. A ring seen from its side is one straight band, all candles stand on it in one row
  const I0='#6f6a72',I1='#4e4a52',I2='#34313a',I3='#22212a',CX=[0,5,10,15,20];
  function chain(R,x0,y0,x1,y1){const n=y1-y0;let p=x0;for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n),a=Math.min(p,x);R(i&1?I1:I0,i&&x>p?a+1:a,y0+i,Math.max(1,Math.abs(x-p)),1);p=x}}
- function pic(R,k){const wood=!k,A=wood?'#c08a50':I0,D=wood?'#6e4628':I2,M=wood?'#9a6a3c':I1,E='#b08a58';
+ // the glowing one, by Fable: four balls with a white core (author, 11:10: smaller, four of them), an iron cup under each; the same hook, chain, plate and band, no knob below
+ function bulbs(R){const A='#c08a50',M='#9a6a3c',D='#6e4628',G='#8fe0c8',G0='#4fb8a4',W1='#ffffff';
+  R(I0,11,0,2,1);R(I1,10,1,4,1);for(let y=2;y<6;y++)R(y&1?I1:I0,11,y,2,1);R(A,8,6,8,1);R(D,8,7,8,1);
+  for(const[x,y]of[[8,8],[7,9],[7,10],[6,11],[6,12],[5,13],[5,14],[4,15]]){R(y&1?I1:I0,x,y,1,1);R(y&1?I1:I0,23-x,y,1,1)}
+  R(M,0,16,24,4);R(A,0,16,24,1);R(D,0,19,24,1);for(const x of[5,17]){R(I1,x,16,2,4);R(I0,x,16,2,1)}
+  const bulb=(x,y)=>{R(G,x+1,y,2,4);R(G,x,y+1,4,2);R(G0,x+1,y+3,2,1);R(W1,x+1,y+1,2,2);R(I1,x,y+4,4,1);R(I0,x,y+4,1,1)};for(const x of[1,7,13,19])bulb(x,11)}
+ function pic(R,k){if(k==2)return bulbs(R);const wood=!k,A=wood?'#c08a50':I0,D=wood?'#6e4628':I2,M=wood?'#9a6a3c':I1,E='#b08a58';
   R(I0,11,0,2,1);R(I1,10,1,4,1);for(let y=2;y<6;y++)R(y&1?I1:I0,11,y,2,1);R(wood?A:E,8,6,8,1);R(D,8,7,8,1);chain(R,8,8,4,15);chain(R,15,8,19,15);
   R(M,0,16,24,4);R(wood?A:E,0,16,24,1);R(D,0,19,24,1);if(wood)for(const x of[4,18]){R(I1,x,16,2,4);R(I0,x,16,2,1)}else for(let x=2;x<22;x+=4)R(I3,x,17,2,2);
   for(const x of CX){R(I1,x,15,4,1);R(I0,x,15,1,1);candleOn(R,x+1,15)}
   R(M,10,20,4,2);R(D,12,20,2,2);R(A,10,20,4,1)}
  const FL={'#ffb84a':1,'#ff8a3a':1,'#fff0b0':1},draw=(r,b)=>{if(!b.anc)return pic((c,x,y,w,h)=>r(c,x,y-24,w,h),b.lk||0);/* a broken old one (author, 2026-12-31): no flame, burnt down, two candles gone, the right chain torn, the beam cracked, cobwebs */pic((c,x,y,w,h)=>{if(FL[c]||y<15&&(c=='#e8dcb8'||c=='#c8b68a')||x>14&&y>8&&y<15)return;r(shade(c,.72),x,y-24,w,h)},0);
   for(const x of[0,5,15])r('#a89c80',x+1,-12,2,3);for(const[x,y]of[[16,-16],[16,-15],[17,-14],[19,-10],[20,-9]])r(I0,x,y,1,1);for(const[x,y]of[[13,-8],[12,-7],[13,-6],[12,-5]])r('#16100e',x,y,2,1);for(const[x,y,w]of[[8,-15,1],[9,-14,1],[10,-13,3],[13,-14,1],[1,-3,1],[2,-2,1],[3,-1,3],[6,-2,1],[17,-3,1],[18,-2,3],[21,-3,1]])r('#8d8a86',x,y,w,1)},
-  light=(gl,vis)=>{for(const b of all())if(vis(X(b.i),Y(b.i))||vis(X(b.i)+1,Y(b.i)+2))gl('#ffb060',X(b.i)*TS+12,(Y(b.i)+1)*TS-12,LR*TS*1.35)},
-  halo=(h,vis)=>{for(const b of all())if(vis(X(b.i)+MID,Y(b.i)))for(const x of CX)h('#ff9a40',X(b.i)*TS+x+2,(Y(b.i)+1)*TS-15,6,.07)};
+  light=(gl,vis)=>{for(const b of all())if(vis(X(b.i),Y(b.i))||vis(X(b.i)+1,Y(b.i)+2))gl(b.lk==2?'#a8f0dc':'#ffb060',X(b.i)*TS+12,(Y(b.i)+1)*TS-12,LR*TS*1.35)},
+  halo=(h,vis)=>{for(const b of all())if(vis(X(b.i)+MID,Y(b.i)))if(b.lk==2)for(const x of[3,9,15,21])h('#7fdcc0',X(b.i)*TS+x,(Y(b.i)+1)*TS-11,7,.13);else for(const x of CX)h('#ff9a40',X(b.i)*TS+x+2,(Y(b.i)+1)*TS-15,6,.07)};
  const spot=b=>near(b.i+MID),feet=b=>FACE.map(([x,y])=>b.i+MID+x+y*W).filter(j=>j>0&&j<N&&stand(j)),
   par=()=>`<small class="dpr"><b>+${COSY[LKS.last('chand')]} cosiness</b></small>`;
  return{no,off,snap,spot,feet,worth,draw,pic,light,halo,cells:cellsLit,par,MID,COSY,NEED}})();
@@ -8147,7 +8169,7 @@ function wheelTouch(zone){const tg=()=>{const t=window.Telegram&&Telegram.WebApp
 // b.lk is the look, S.lk[kind] the last one chosen: the next of its kind starts with it. A look costs nothing and changes nothing else; a built thing changes it from its card.
 // Not all looks are there at once (author, 2026-12-30: "opened by finds"): each old chest opened gives one more, of any thing, S.lko {kind: [numbers]}; a new one has a dot until it was turned to. The wheel shows no locks and says nothing of what is missing. What stands keeps its look.
 // A new kind: one line in OF, [name, picture, when it is there]: nothing = from the start, 1 = to be found, a function = by itself. The picture is a box of 24 by 24 (WD: wider), its draw() reads b.lk
-const LKS=(()=>{const OF={chand:[['Wooden',R=>CHD.pic(R,0)],['Iron',R=>CHD.pic(R,1),()=>isOpen('forge')]]},WD={chand:[24,24]},FIX={chand:1,rug:1}/* a chandelier's look is its material, a hung carpet that recolours itself is magic (author, 2026-12-31 07:57): not changed for nothing */,
+const LKS=(()=>{const OF={chand:[['Wooden',R=>CHD.pic(R,0)],['Iron',R=>CHD.pic(R,1),()=>isOpen('forge')],['Glowing',R=>CHD.pic(R,2),()=>isOpen('lamp')]]},WD={chand:[24,24]},FIX={chand:1,rug:1}/* a chandelier's look is its material, a hung carpet that recolours itself is magic (author, 2026-12-31 07:57): not changed for nothing */,
  kind=()=>!tool?'':tool.d=='look'?tool.lb.t:pend?DW(tool.b)?'wdoor':OF[tool.b]?tool.b:'':'',
  // the material of a door goes the same way (46j): there the look is another thing to build
  DW=k=>/^[wc]?door$/.test(k||''),
@@ -8291,7 +8313,7 @@ const STU=(()=>{const KIND={chand:{s:30,sk:'craft',say:['Look at that chandelier
  job=(d,b)=>b.std&&b.stq&&!b.by&&!DRK.in(b.i)/* in the dark: ORM.job, 35d */&&best(b)==d?()=>study(d,b):null;
  function*study(d,b){const K1=KIND[b.std];b.by=d.id;try{d.does=`going to the old ${nm(b.std)}`;speak(d.id,K1.say[1],3);if(!(yield*to(d,b)))return;if(!b.std)return;d.does=`studying the old ${nm(b.std)}`;d.busy=K1.sk;
    while(b.std&&b.stp<1){b.stp=(b.stp||0)+DT*(1+(d.sk[K1.sk]||0)*.13)*paceOf(d)/K1.s;yield}if(b.std)done(b,d)}finally{d.busy='';if(b.by==d.id)b.by=0}}
- function done(b,d){const k=b.std;learn(d,KIND[k].sk,1);b.std='';b.stq=0;b.stp=0;S.open[k]=1;if(k=='wlamp'){/* amber glass for the glow lamp, 46r */((S.lkn||(S.lkn={})).wlamp||(S.lkn.wlamp=[])).push(1);if(isOpen('lamp'))S.nu.lamp=1}else S.nu[k]=1;S.nuT=1;nuTxt();$('app').classList.add('hasnu');if(k=='chand'&&isOpen('forge'))((S.lkn||(S.lkn={})).chand||(S.lkn.chand=[])).push(1);
+ function done(b,d){const k=b.std;learn(d,KIND[k].sk,1);b.std='';b.stq=0;b.stp=0;S.open[k]=1;if(k=='wlamp'){/* amber glass for the glow lamp, 46r */((S.lkn||(S.lkn={})).wlamp||(S.lkn.wlamp=[])).push(1);if(isOpen('lamp'))S.nu.lamp=1}else S.nu[k]=1;S.nuT=1;nuTxt();$('app').classList.add('hasnu');if(k=='chand'&&isOpen('forge'))((S.lkn||(S.lkn={})).chand||(S.lkn.chand=[])).push(1);if(k=='chand'&&isOpen('lamp'))((S.lkn||(S.lkn={})).chand||(S.lkn.chand=[])).push(2);
   think1(d,`worked out how the old ${nm(k)} was made`,6);note(`${d.n} worked out how the old ${nm(k)} was made`,b.i);snd(520,.15);uiN=1}
  const dots='<span class="dt3" aria-hidden="true"><i></i><i></i><i></i></span>';
  // the card of the old thing: one button; then who is at it
@@ -8856,7 +8878,7 @@ $('low').addEventListener('click',e=>{if(!onVer(e)){n=0;return}const t=performan
 {const g0=guests;guests=function(){if(!due())g0()}}
 {const s0=step;let acc=0;step=function(dt){s0(dt);if(!S||(acc+=dt)<.5)return;acc=0;tick()}}
 {const k0=die;die=function(d,how){if(S.spc&&P.includes(d))for(const k of KS)if(d[k])S.spc.dead[k]=1;k0(d,how)}}
-return Object.assign(o,{is,due,tick,count,may,call,ask})})();
+return Object.assign(o,{onVer,is,due,tick,count,may,call,ask})})();
 // ================= habits: one small lasting oddity of a dwarf, seen on the map and in the card (author, 2026-12-28 19:34) =================
 // Dwarves never joke. It is funny from outside: a thing by the bed, somebody standing and waiting, one short line.
 // d.hab: the habit, given once and for good ('' = none). Dealt by chance, to about half of the dwarves, the rarer kind first.
@@ -10624,6 +10646,109 @@ function clear(){last=0;q=[];at=0}
 function turn(){on^=1;clear();if(!on&&e)e.remove();try{localStorage.setItem(KEY+'-fps',on?'on':'off')}catch(_){ }uiN=1}
 document.addEventListener('visibilitychange',clear);
 return{tick,done,turn,get ms(){return ms},get on(){return on}}})();
+
+// ================= a copy of the game to try things in =================
+// Hold the version number for three seconds, in the book or on the title, a knock for each second: a copy of the game that is being played opens, with a small button at the left and everything one tap away behind it. What the player really plays is not touched, and none of these buttons does anything outside such a copy. Nothing in the game tells about it.
+// S.tst: {n: the name of the real game, rid: its id}. The copy is one place in the account, TRID (25): it is never what Continue opens there, it takes no place from a real game and is not kept in Saved games on the device (18).
+const TST=(()=>{const HOLD=3000,OK=KEY+'-own';let own=null,open=0,said='',busy=0,h=0,html='';
+ const on=()=>!!(S&&S.tst),wait=ms=>new Promise(r=>setTimeout(r,ms)),info=raw=>{try{const o=JSON.parse(raw);return{t:o.S.t,rid:o.S.rid,n:o.S.name,tst:!!o.S.tst}}catch(_){return null}};
+ // ---- into the copy and back
+ async function enter(){if(busy||walk&&!menuOn)return;busy=1;try{
+  if(menuOn){const e=clNewer();if(e){if(!clOpen(e))return}else if(fresh){closeMenu();fresh=false;begin(true);S.tst={n:'',rid:'',v:1};S.name+=' test';S.rid=TRID;save();uiN=1;return}else closeMenu()}
+  if(!on()){if(badF||S.over)return;const was=paused;paused=true;save();
+   // the real game goes to the account first, as far as it answers
+   if(CL.busy)await Promise.race([CL.busy,wait(4000)]);await Promise.race([clPut(),wait(4000)]);
+   const raw=localStorage.getItem(KEY),a=info(raw);if(!a||a.rid!=S.rid)return void(paused=was);keep(raw);own=raw;try{localStorage.setItem(OK,foldS(raw))}catch(_){try{localStorage.removeItem(OK)}catch(_){ }}
+   S.tst={n:S.name,rid:S.rid,v:1};S.name+=' test';S.rid=TRID;save();paused=was}
+  shut();open=1;said='';uiN=1}finally{busy=0}}
+ // the latest state of the real game, wherever it is
+ function real(){const w=S.tst;if(!w||!w.rid)return null;const L=[own];try{const r=localStorage.getItem(OK);if(r)L.push(openS(r))}catch(_){ }for(const e of ownL)if(e.rid==w.rid)L.push(e.raw);for(const e of hist())if(e.n==w.n)L.push(histRaw(e));
+  let b=null,v=-1;for(const raw of L){const a=raw&&info(raw);if(a&&!a.tst&&a.rid==w.rid&&a.t>v){v=a.t;b=raw}}return b}
+ function back(){const raw=real();if(!raw)return false;if(!bringBack(raw))return false;own=null;try{localStorage.removeItem(OK)}catch(_){ }open=0;closeMenu();paused=false;uiN=1;return true}
+ // everybody in the copy is dead: no story of it stays anywhere, only the way back
+ function fell(){if(!on()||!real())return false;open=0;card('The copy is empty',`<p>${S.tst.n} itself is safe.</p>`,`Back to ${S.tst.n}`,()=>back());return true}
+ // ---- what the buttons do. Each gives back a few words about what has happened
+ const each=f=>{for(const d of P)f(d)},far=()=>{E=E.filter(e=>e.cave);S.fg=null;S.sl=0},home1=()=>{flood(id(lim(X(S.wagon),1,W-2),Y(S.wagon)))},
+  heal=d=>{d.hp=100;d.co=d.fz=d.hf=d.tw=0;d.wd=[];if(d.wo){d.wo=d.sb=d.wat=0;if(d.rl)d.role=1;d.rl=0;d.zz=0;stop(d)}},feed=d=>{d.hu=d.th=d.warn=0},rest=d=>{if(d.sl>0&&d.zz&&!d.wo){d.zz=0;stop(d)}d.sl=0},cheer=d=>{d.gr=null;d.sad=d.rage=d.an=0;d.tl=d.tl.filter(t=>t.v>=0);if(d.fe&&d.fe.v<0)d.fe=null;d.m=95};
+ function goods(k,n=100){home1();let L=[];for(let i=W;i<N-W;i++)if(Zn[i]==1&&stand(i)&&Seen[i]&&!noHere(i,k))L.push(i);const near=L.filter(i=>dist[i]<INF);if(near.length)L=near;const st=L.length;if(!st)L=[cell(P.find(p=>stand(cell(p)))||P[0])];
+  // first where there is room, the rest in even piles over the same stores
+  const c=new Map;for(const t of items)if(!t.c)c.set(t.i,(c.get(t.i)||0)+1);const m=piles(null);for(const i of L)for(let r=st?roomIn(m.get(i),i,k):0;r>0&&n>0;r--,n--){put(k,i);c.set(i,(c.get(i)||0)+1)}
+  while(n-->0){let b=L[0];for(const i of L)if((c.get(i)||0)<(c.get(b)||0))b=i;put(k,b);c.set(b,(c.get(b)||0)+1)}
+  tally();return st?`+100 ${K[k][0].lw()}`:`+100 ${K[k][0].lw()}, on the floor: there is no storage`}
+ function plans(){each(d=>{if(!d.zz)stop(d)});let n=0;for(const[t,m]of[...Des]){if(m!=1&&m!=2||T[t]==BED||m!=2&&!T[t])continue;Des.delete(t);const k=T[t];T[t]=0;if(m==2)Lad[t]=1;touch(t);S.dug++;n++;if(DROP[k])put(DROP[k],t);else if(S.gs&&S.gs[t]){delete S.gs[t];put('gstone',t)}else if(k&&k!=SOIL&&stoneIn(k,t))put('stone',t);reveal(t,DRK.in(t)?3:Cv[t]?4:8)}
+  for(const b of B.filter(b=>!b.done)){b.got={...b.need};finish(b);n++}allDirty=true;tally();return n?`Finished: ${n}`:'Nothing is planned'}
+ const jump=to=>{S.off=(S.off||0)+to-cal()%to+.05;turn();return`${sname()}, year ${year()}`};
+ function raid(){if(YE.on())return'Not during a feast';const n=E.length;wave();const L=E.slice(n);return L.length?L.every(isBlob)?'Slimes are coming':`Attackers: ${L.length}`:'Nobody came'}
+ function guest(){if(S.trv)return'A guest is here already';if(P.length>=26)return'The home is full: 26 dwarves';far();tally();if(foodN()<P.length)return'Guests come only where there is food for all';const q=S.passT;for(let k=0;k<80&&!S.trv;k++){S.passT=1e12;S.gw=1;S.nextGuest=S.t-1;guests()}S.passT=q;return S.trv?'A guest is on the way':'Nobody came. Try again'}
+ function feast(){if(YE.on())return'A feast is on already';if(P.length<2)return'A feast needs two dwarves';far();const y=win()?year():year()-1,ks=['pie','ale','fire','gift'],was=S.fk||[],k=ks.slice().sort((a,b)=>was.lastIndexOf(a)-was.lastIndexOf(b))[0];S.t+=((.15-S.t%DAYL/DAYL+1)%1)*DAYL;
+  S.rq={y,k,id:P[0].id,st:1,c:YE.FK[k].c(P.length)};for(const g in S.rq.c){const n=S.rq.c[g]-items.filter(t=>t.k==g&&!t.c&&Seen[t.i]).length;if(n>0)goods(g,n)}
+  S.ye={y,ph:0,r:1,w:YE.choose(),dug:0,kl:0,nw:[],dead:[],since:''};open=0;if(!cards.some(c=>c.k=='year'))cards.push({k:'year'});return''}
+ // ---- the dark caves: a ladder from the home down to them, if there is no way yet
+ const deep=d=>DRK.forced(d,()=>{frU=d;try{home1();const L=[];for(let i=DRK.lay().y0*W;i<N-W;i++)if(DRK.in(i)&&Cv[i]==7&&!ORM.of(i)&&stand(i)&&T[i+W]&&!Lad[i]&&!Wt[i]&&dist[i]<INF)L.push(i);return L}finally{frU=null}});
+ function shaft(){const L=DRK.lay();home1();let b=null,v=INF;const no=new Set;for(const q of B)for(let k=0;k<(q.w||BT[q.t]?.w||1);k++)for(let y=0;y<(q.h||BT[q.t]?.h||1);y++)no.add(q.i+k-y*W);
+  for(let x=4;x<W-4;x++){let c=-1;for(let y=L.y0+4;y<L.y0+L.h-2;y++){const i=id(x,y);if(Cv[i]==7&&!T[i]&&!ORM.of(i)){c=i;break}}if(c<0)continue;
+   for(let y=L.y0-2;y>1;y--){const h=id(x,y);if(no.has(h))break;if(Wt[h])break;if(dist[h]<INF&&stand(h)&&!Dr[h]){let n=(Y(c)-y)+(Bg[h]?0:30);for(let q=h;q<=c+W;q+=W)for(const e of[-1,0,1])if(Wt[q+e])n+=40;if(n<v){v=n;b=[h,c]}break}}}
+  // the water beside it is let out first, or it would run down the ladder and shut the way
+  if(!b)return false;{const Q=[];for(let q=b[0];q<N-W&&q<=b[1]+W*3;q+=W)for(const e of[-1,0,1])if(Wt[q+e]){Wt[q+e]=0;Q.push(q+e)}for(let k=0;k<Q.length&&k<900;k++)for(const e of[1,-1,W,-W]){const q=Q[k]+e;if(Wt[q]){Wt[q]=0;Q.push(q)}}}let i=b[0];Lad[i]=1;for(i+=W;i<N-W;i+=W){if(i>b[1]&&T[i])break;T[i]=0;Wt[i]=0;Lad[i]=1;Des.delete(i);if(!Bg[i])Bg[i]=GRAN;touch(i);reveal(i,DRK.in(i)?3:4)}S.dug++;allDirty=true;return true}
+ const beast=()=>MKH.all().filter(c=>c.st=='wild'||c.st=='led');
+ function down(){if(!DRK.lay())return[0,'This mountain has no dark caves'];const d=P.filter(p=>!p.elf&&!p.coc&&!p.away).sort((a,b)=>(b.hp-b.wo*50||0)-(a.hp-a.wo*50||0))[0];if(!d)return[0,'Nobody can go'];let L=deep(d);if(!L.length){if(!shaft())return[0,'No place for a ladder down to the caves'];S.t+=2;L=deep(d);if(!L.length)return[0,'No way down to the caves']}
+  each(p=>{if(p==d){heal(p);feed(p);rest(p);cheer(p)}});stop(d);d.zz=0;d.sW=0;const c=L.reduce((a,i)=>dist[i]<dist[a]?i:a,L[0]);d.x=X(c);d.y=Y(c);d.mv=false;d.fall=0;d.dkH=d.dkQ=d.dkE=0;d.gl=S.t+DRK.PINT*3;reveal(c,3);
+  d.act=(function*(){d.does='looking round the caves';for(let s=0;s<90;s+=DT){if(R()<.01)yield*go(d,pick(L.filter(i=>Math.abs(X(i)-d.x)+Math.abs(Y(i)-d.y)<9).concat(cell(d))));yield}})();
+  open=0;look(c);follow=d.id;paused=false;return[d,`${d.n} is in the dark caves with a light`,L]}
+ function meet(){if(foesNow().length||raiders()||S.fg)return'Not during an attack';const[d,s,L]=down();if(!d)return s;let c=beast()[0]||(MKH.all().length<3?MKH.make('wild',cell(d)):null)||MKH.all()[0];if(!c)return'There is no floor for a woolhorn';
+  // both on one even floor, six steps apart; without such a floor it stands a short way off, counted by steps and not through the rock
+  const F=new Set(L),flat=(i,e)=>[1,2,3,4,5,6].every(k=>F.has(i+e*k)&&headroom(i+e*k)>=3);let i=-1;for(const j of L.slice().sort((a,b)=>dist[a]-dist[b])){const e=flat(j,1)?1:flat(j,-1)?-1:0;if(e){d.x=X(j);d.y=Y(j);i=j+e*6;break}}
+  // no more than seven steps by the floor: further off it could stop near in a straight line, with rock between them
+  if(i<0){const A=L.filter(j=>headroom(j)>=3);
+   for(let k=0;k<16&&i<0&&A.length;k++){const at=k?A[k*37%A.length]:cell(d);d.x=X(at);d.y=Y(at);DRK.forced(d,()=>{frU=d;try{flood(at)}finally{frU=null}});const w=A.filter(j=>dist[j]>2&&dist[j]<7).sort((a,b)=>dist[b]-dist[a]);if(w.length)i=w[0]}
+   if(i<0)return'There is no even floor for a meeting'}reveal(cell(d),3);look(cell(d));
+  for(const q of MKH.all())if(q!=c&&q.st!='home')q.no=S.t+120;const r=MKH.run(c);r.act=null;c.st='wild';c.pen=c.by=c.no=0;c.x=X(i);c.y=Y(i);delete S.mkM;delete S.mkA;each(p=>{delete p.mkf});
+  stop(d);d.act=(function*(){d.does='looking into the dark';for(let s=0;s<60;s+=DT)yield})();return`${d.n} is about to meet the woolhorn`}
+ function second(){if(!DRK.lay())return'This mountain has no dark caves';if(MKH.all().length>=3)return'Three woolhorns are the most';const b=MKH.free();const c=MKH.make('wild');if(!c)return'There is no floor for a woolhorn';if(!b)return`${MKH.all().length>1?'One more':'A woolhorn'} is in the dark caves. At home there is no trough with room for it`;
+  S.mkM=1;if(S.mkA===0)S.mkA=1;c.st='come';c.pen=b.id;c.x=X(b.i);c.y=Y(b.i);reveal(b.i,3);look(b.i);return'It is at the trough'}
+ // ---- what is a state is a switch: off puts back what was before
+ // the whole map is a picture only: for the time of drawing every tile counts as seen, but for the dark caves. The game itself knows nothing of it, so what is dug or found meanwhile stays when it is off
+ let mM=null,mL=[],mR=[],mS=null,mT=-9;
+ const lies=()=>{if(mS==S&&mM&&mM.length==N&&Math.abs(time-mT)<1)return;mS=S;mT=time;mM=new Uint8Array(N);mL=[];mR=[];for(let i=0;i<N;i++)if(DRK.in(i)||ORM.of(i))mL.push(i);
+  // rock that sounds hollow looks like rock
+  if(S.oh>0){let a=S.oh-W-1,k=0;for(const q of[S.oh-W*2,S.oh-W*3,S.oh+W*5,S.oh+W*6])if(T[q]&&T[q]!=WALL&&T[q]!=BED){k=T[q];break}for(let y=0;y<6;y++)for(let x=0;x<11;x++)if(!Seen[a+x+y*W])mR.push([a+x+y*W,k||GRAN])}},
+  whole=f=>{lies();const s0=Seen,ls=(S.L||[]).filter(l=>l.k!='dark'&&!l.seen);mM.fill(1);for(const i of mL)mM[i]=s0[i];const was=mR.map(([i])=>[i,T[i],Bg[i],Cv[i]]);for(const[i,k]of mR){T[i]=k;Bg[i]=0;Cv[i]=0}for(const l of ls)l.seen=1;Seen=mM;
+   try{return f()}finally{Seen=s0;for(const[i,t,b,c]of was){T[i]=t;Bg[i]=b;Cv[i]=c}for(const l of ls)delete l.seen}};
+ {const d0=draw;draw=function(...a){return on()&&S.tst.map&&!menuOn?whole(()=>d0.apply(this,a)):d0.apply(this,a)}}
+ function map(){const w=S.tst;if(w.map)delete w.map;else w.map=1;mM=null;allDirty=true;return w.map?'The whole map but the dark caves. Only to look at':'The map is as it was'}
+ function every(){const w=S.tst;isOpen('bed');if(w.open){const o=w.open;delete w.open;S.open={...o};for(const b of B)if(LOCK[b.t]!=null)S.open[b.t]=1;S.nu={};return'Build is as it was'}w.open={...S.open};for(const k in LOCK)S.open[k]=1;return'Everything is open in Build'}
+ // a copy from the time when these two could not be switched off: what was before is read from the real game, with a few steps round all that has changed since
+ function mend(){const w=S.tst;if(w.v)return;w.v=1;let o=null;try{o=JSON.parse(real())}catch(_){ }isOpen('bed');
+  if(o&&o.S.open&&Object.keys(LOCK).every(k=>S.open[k])){w.open={...o.S.open}}
+  for(let i=0;i<N;i++)if(!Seen[i]&&!DRK.in(i)&&!ORM.of(i))return;
+  const u=new Uint8Array(N),z=i=>{for(let y=-2;y<3;y++)for(let x=-2;x<3;x++){const q=i+x+y*W;if(q>=0&&q<N&&X(i)+x>=0&&X(i)+x<W)u[q]=1}};
+  if(o){const n=W*o._H,A=k=>unrle(o['_'+k],n),t=A('T'),l=A('Lad'),b=A('Bg');u.set(A('Seen').subarray(0,Math.min(n,N)));for(let i=0;i<Math.min(n,N);i++)if(T[i]!=t[i]||Lad[i]!=l[i]||Bg[i]!=b[i])z(i)}else{home1();for(let i=0;i<N;i++)if(dist[i]<INF)z(i)}
+  for(const d of P)z(cell(d));for(const b of B)z(b.i);for(let i=0;i<N;i++)if(DRK.in(i)||ORM.of(i))u[i]=Seen[i];if(S.oh>0&&!u[S.oh])for(let y=0;y<4;y++)for(let x=0;x<9;x++)u[S.oh+x+y*W]=0;Seen=u;w.map=1;mM=null;allDirty=true}
+ const G=['meal','mush','ale','stone','log','coal','ore','bar','gold','gem','cap','gale','gstone','fluff'],
+  A={well:['All well',()=>{each(d=>{heal(d);feed(d);rest(d);cheer(d)});return'Everybody is healthy, fed, rested and happy'}],heal:['Healthy',()=>{each(heal);return'Everybody is healthy'}],feed:['Fed',()=>{each(feed);return'Nobody is hungry or thirsty'}],rest:['Rested',()=>{each(rest);return'Nobody is tired'}],cheer:['Happy',()=>{each(cheer);return'Everybody is happy'}],
+   open:['Open all buildings',every],plans:['Finish all plans',plans],map:['Show the map',map],
+   pause:['Pause',()=>{paused=!paused;return paused?'Paused':'The game goes on'}],x1:['×1',()=>spd(1)],x5:['×5',()=>spd(5)],x10:['×10',()=>spd(10)],season:['Next season',()=>jump(YR)],year:['Next year',()=>jump(YR*4)],
+   guest:['Guest',guest],feast:['Feast',feast],raid:['Attack',raid],calm:['No attackers',()=>{far();return'The attackers are gone'}],
+   down:['Dwarf with a light',()=>down()[1]],meet:['First meeting',meet],second:['One more woolhorn',second]},
+  spd=v=>{speed=v;paused=false;return'Speed ×'+v},
+  SETS=[['Dwarves','well','heal','feed','rest','cheer'],['Building','open','plans','map'],['Time','pause','x1','x5','x10','season','year'],['Call','guest','feast','raid','calm'],['Dark caves','down','meet','second']];
+ function act(k){if(!on()||S.over||walk)return'';const g=k[0]=='+'&&G.includes(k.slice(1))?k.slice(1):'';said=g?goods(g):A[k]?A[k][1]():'';uiN=1;return said}
+ // ---- the button and what it unfolds
+ const b=document.createElement('button'),e=document.createElement('div');b.id='tsb';b.textContent='Test';b.hidden=e.hidden=true;e.id='tst';e.setAttribute('role','dialog');e.setAttribute('aria-label','Test');$('app').append(b,e);
+ const btn=k=>`<button data-t="${k}">${A[k][0]}</button>`;
+ function show(){if(on()&&!S.tst.v&&!menuOn)mend();const v=on()&&!menuOn&&!walk&&!S.over&&$('intro').hidden,q=v&&!sel&&!panel&&!tool;if(!q&&v)open=0;b.hidden=!q||!!open;e.hidden=!q||!open;if(e.hidden){html='';return}
+  if(!html){html='1';e.innerHTML=`<div class="th"><p role="status"></p><button data-t="x" aria-label="Close">${oi('no',2)}</button></div><div class="ts"><section class="tgo"><h3>+100</h3><div>${G.map(k=>`<button data-t="+${k}" aria-label="+100 ${K[k][0]}">${oi(k,3)}</button>`).join('')}</div></section>${SETS.map(([n,...L])=>`<section><h3>${n}</h3><div>${L.map(btn).join('')}</div></section>`).join('')}${S.tst.rid?`<button class="tbk" data-t="back">Back to ${String(S.tst.n).replace(/[<>&"]/g,'')}</button>`:''}</div>`}
+  const p=e.querySelector('[role=status]'),t=said||'Only in this copy';if(p.textContent!=t)p.textContent=t;const lit=(k,v)=>{const q=e.querySelector(`[data-t=${k}]`);q.classList.toggle('on',!!v);q.setAttribute('aria-pressed',!!v)};for(const n of[1,5,10])lit('x'+n,!paused&&speed==n);lit('pause',paused);lit('map',S.tst.map);lit('open',S.tst.open)}
+ b.onclick=()=>{open=1;said='';show()};e.onclick=q=>{const k=q.target.closest('[data-t]')?.dataset.t;if(!k)return;if(k=='x')open=0;else if(k=='back'){if(!back())said='The real game stands in Saved games'}else act(k);show()};
+ {const u0=ui;ui=function(){u0();show()}}{const m0=menu;menu=function(...a){m0(...a);show()}}
+ // ---- the hold. A finger that moves off or lets go ends it; the tap that follows a full hold is no knock (49z)
+ const near=(v,q)=>{if(!v)return false;const r=v.getBoundingClientRect(),m=Math.max(8,(48-r.height)/2);return r.width>0&&q.clientX>r.left-16&&q.clientX<r.right+16&&q.clientY>r.top-m&&q.clientY<r.bottom+m};
+ const at=q=>menuOn?!$('menu').hidden&&$('intro').hidden&&!q.target.closest('button')&&near($('vno'),q):SPC.onVer(q);
+ let x0=0,y0=0,full=0;const off=()=>{clearInterval(h);h=0};
+ document.addEventListener('pointerdown',q=>{off();full=0;if(!q.isPrimary||!at(q))return;x0=q.clientX;y0=q.clientY;let n=0;h=setInterval(()=>{SND.cue('door',1);if(++n<3)return;off();full=1;enter()},HOLD/3)},true);
+ document.addEventListener('pointermove',q=>{if(h&&Math.hypot(q.clientX-x0,q.clientY-y0)>14)off()},true);for(const k of['pointerup','pointercancel'])document.addEventListener(k,off,true);
+ document.addEventListener('contextmenu',q=>{if(h||full)q.preventDefault()},true);document.addEventListener('click',q=>{if(full){full=0;q.preventDefault();q.stopPropagation()}},true);
+ return{on,enter,back,fell,act,real,G,A,get said(){return said}}})();
 </script><script>if(window.TGR){const W=TGR.W;W.onEvent('deactivated',()=>{TGR.off=1;TGR.was=paused;paused=true;save();clPut();SND.sleep(true)});W.onEvent('activated',()=>{if(!TGR.off)return;TGR.off=0;paused=TGR.was;SND.sleep(document.hidden||!sndOn);uiN=1});size()}
 </script><script>const POST='dwarfpostbot',postFile=(n,t)=>new File([t],n,{type:'text/plain'}),postCan=(()=>{try{return!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[postFile('a.txt','a')]}))}catch(_){return false}})();
 const copyCard0=copyCard;
